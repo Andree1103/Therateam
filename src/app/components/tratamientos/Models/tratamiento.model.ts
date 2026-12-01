@@ -32,6 +32,13 @@ export interface Tratamiento {
   montoTotal?: number;
   totalCobrado?: number;
   saldoAFavor?: number;
+  /**
+   * Cuando se le pago por ultima vez a este paquete. Ausente si todavia no ha entrado nada.
+   *
+   * Cuenta el efectivo y lo pagado con el saldo a favor del paciente —ese saldo es dinero que
+   * puso antes—; no cuentan las devoluciones, que son dinero saliendo.
+   */
+  fechaUltimoPago?: string;
 
   // Sesiones
   totalSesiones?: number;

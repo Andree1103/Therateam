@@ -198,6 +198,16 @@
               <ng-container *ngIf="t.fechaInicio && t.terapeutaNombre"> · </ng-container>
               <ng-container *ngIf="t.terapeutaNombre">{{ t.terapeutaNombre }}</ng-container>
             </span>
+            <!-- Cuando pago por ultima vez. La tarjeta decia cuanto se le habia cobrado y cuanto
+                 debia, pero no desde cuando: para llamar a un paciente con deuda hay que saber
+                 si pago la semana pasada o en agosto. Cuenta el efectivo y lo pagado con su
+                 saldo a favor; no cuentan las devoluciones, que son dinero saliendo. -->
+            <span class="trat-meta" *ngIf="t.fechaUltimoPago">
+              Último pago: {{ t.fechaUltimoPago | date:'d MMM y' }}
+            </span>
+            <span class="trat-meta" *ngIf="!t.fechaUltimoPago && (t.totalCobrado ?? 0) === 0">
+              Sin pagos todavía
+            </span>
             <!-- Se avisa antes de que se agote, para poder ofrecer la renovacion a tiempo. -->
             <span class="trat-aviso" *ngIf="paquetePorAcabarse(t)">
               Por acabarse: {{ sesionesRestantes(t) }}

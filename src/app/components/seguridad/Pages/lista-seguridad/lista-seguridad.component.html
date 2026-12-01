@@ -69,6 +69,7 @@
                   <span class="modulo-chip" *ngIf="r.puedeMarcarCita" title="Puede decir que paso con una cita: asistio, no asistio o nadie la marco">Marca citas</span>
                   <span class="modulo-chip" *ngIf="r.puedeCorregirAtencion" title="Puede corregir terapeuta, tipo, precio o medio de pago de una cita ya atendida">Corrige atenciones</span>
                   <span class="modulo-chip" *ngIf="r.puedeVerSaldoInicial" title="Ve el saldo inicial en Caja, que arrastra lo acumulado de dias anteriores">Ve saldo inicial</span>
+                  <span class="modulo-chip" *ngIf="r.puedeVerIngresosMes" title="Ve la pestaña Mes en Caja: lo cobrado en el mes entero">Ve ingresos del mes</span>
                   <span class="modulo-chip" *ngIf="r.puedeEditarHoraCorte" title="Puede mover la hora que separa el turno 1 del turno 2">Cambia hora de corte</span>
                   <span class="modulo-chip" *ngIf="r.puedeDarCredito" title="Puede fiar: atender hoy y cargarlo a la cuenta de quien paga a fin de mes">Puede fiar</span>
                 </div>
@@ -256,6 +257,12 @@
           <label class="modulo-check">
             <input type="checkbox" [(ngModel)]="formRolPuedeVerSaldoInicial" name="puedeVerSaldoInicial">
             Este rol ve el saldo inicial de la caja (el acumulado del negocio)
+          </label>
+          <label class="modulo-check">
+            <input type="checkbox" [(ngModel)]="formRolPuedeVerIngresosMes" name="puedeVerIngresosMes">
+            Este rol ve la pestaña &laquo;Mes&raquo; en Caja (lo cobrado en el mes entero)
+            <span class="check-nota">Va aparte de ver el saldo inicial: ese es cuánto hay acumulado,
+              y esto es cuánto se facturó en el mes. Se puede querer dar uno sin el otro.</span>
           </label>
           <label class="modulo-check">
             <input type="checkbox" [(ngModel)]="formRolPuedeEditarHoraCorte" name="puedeEditarHoraCorte">

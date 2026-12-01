@@ -23,6 +23,7 @@ interface RolItem {
   puedeExportar?: boolean;
   puedeCorregirAtencion?: boolean;
   puedeVerSaldoInicial?: boolean;
+  puedeVerIngresosMes?: boolean;
   puedeEditarHoraCorte?: boolean;
   puedeMarcarCita?: boolean;
   puedeDarCredito?: boolean;
@@ -85,6 +86,7 @@ export class ListaSeguridadComponent implements OnInit {
   formRolPuedeExportar = false;
   formRolPuedeCorregirAtencion = false;
   formRolPuedeVerSaldoInicial = false;
+  formRolPuedeVerIngresosMes = false;
   formRolPuedeEditarHoraCorte = false;
   formRolPuedeMarcarCita = false;
   formRolPuedeDarCredito = false;
@@ -207,6 +209,7 @@ export class ListaSeguridadComponent implements OnInit {
     this.formRolPuedeExportar = false;
     this.formRolPuedeCorregirAtencion = false;
     this.formRolPuedeVerSaldoInicial = false;
+    this.formRolPuedeVerIngresosMes = false;
     this.formRolPuedeEditarHoraCorte = false;
     this.formRolPuedeMarcarCita = false;
     this.formRolPuedeDarCredito = false;
@@ -224,6 +227,7 @@ export class ListaSeguridadComponent implements OnInit {
     this.formRolPuedeExportar = r.puedeExportar ?? false;
     this.formRolPuedeCorregirAtencion = r.puedeCorregirAtencion ?? false;
     this.formRolPuedeVerSaldoInicial = r.puedeVerSaldoInicial ?? false;
+    this.formRolPuedeVerIngresosMes = r.puedeVerIngresosMes ?? false;
     this.formRolPuedeEditarHoraCorte = r.puedeEditarHoraCorte ?? false;
     this.formRolPuedeMarcarCita = r.puedeMarcarCita ?? false;
     this.formRolPuedeDarCredito = r.puedeDarCredito ?? false;
@@ -276,6 +280,7 @@ export class ListaSeguridadComponent implements OnInit {
       puedeExportar: this.formRolPuedeExportar,
       puedeCorregirAtencion: this.formRolPuedeCorregirAtencion,
       puedeVerSaldoInicial: this.formRolPuedeVerSaldoInicial,
+      puedeVerIngresosMes: this.formRolPuedeVerIngresosMes,
       puedeEditarHoraCorte: this.formRolPuedeEditarHoraCorte,
       puedeMarcarCita: this.formRolPuedeMarcarCita,
       puedeDarCredito: this.formRolPuedeDarCredito,

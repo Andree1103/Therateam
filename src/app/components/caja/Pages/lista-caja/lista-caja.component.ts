@@ -1,7 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { CajaService } from '../../Services/caja.service';
 import { ToastService } from '../../../../core/services/toast.service';
-import { CajaResumen } from '../../Models/caja.model';
+import { CajaResumen, CajaResumenMes } from '../../Models/caja.model';
 import { AuthService } from '../../../auth/Services/auth.service';
 import { ExcelExportService } from '../../../../core/services/excel-export.service';
 
@@ -32,6 +32,16 @@ export class ListaCajaComponent implements OnInit {
    */
   get puedeEditarHoraCorte(): boolean { return this.authService.puedeEditarHoraCorte(); }
 
+  /**
+   * Si este usuario ve la pestana "Mes".
+   *
+   * Permiso propio y no el "ver" del modulo: el resto de esta pantalla es el arqueo de UN
+   * turno, y el total del mes no sirve para cuadrar nada — sirve para saber como va el
+   * negocio. Aparte tambien de ver el saldo inicial: ese es cuanto hay acumulado, esto es
+   * cuanto se facturo, y se puede querer dar lo segundo sin lo primero.
+   */
+  get puedeVerIngresosMes(): boolean { return this.authService.puedeVerIngresosMes(); }
+
   /** Lo que entro menos lo que salio en este turno, sin arrastrar nada de dias anteriores. */
   get netoDelTurno(): number {
     if (!this.resumen) return 0;
@@ -46,6 +56,20 @@ export class ListaCajaComponent implements OnInit {
 
   fecha: string = this.hoyISO();
   turno: 1 | 2 = 1;
+
+  /**
+   * Que se esta mirando: el arqueo de un turno o lo cobrado en el mes.
+   *
+   * Son dos preguntas distintas en la misma pantalla, no dos filtros de la misma: en el mes no
+   * hay saldo inicial, ni egresos que teclear, ni cierre que firmar. Por eso la vista cambia
+   * entera en vez de recalcular las mismas tarjetas con otras fechas.
+   */
+  vista: 'turno' | 'mes' = 'turno';
+
+  /** yyyy-MM, el valor que usa <input type="month">. */
+  mes: string = this.mesActualISO();
+  resumenMes: CajaResumenMes | null = null;
+  cargandoMes = false;
   resumen: CajaResumen | null = null;
   loading = false;
   cerrando = false;
@@ -269,9 +293,51 @@ export class ListaCajaComponent implements OnInit {
   }
 
   cambiarTurno(t: 1 | 2): void {
+    this.vista = 'turno';
     if (this.turno === t) return;
     this.turno = t;
     this.cargar();
+  }
+
+  /** El mes en curso como yyyy-MM, en hora local (ver fechaLocalISO). */
+  private mesActualISO(): string {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+  }
+
+  verMes(): void {
+    if (!this.puedeVerIngresosMes) return;
+    this.vista = 'mes';
+    // Solo la primera vez y cuando cambia el mes: volver del turno al mes no tiene por que
+    // pedir otra vez lo mismo.
+    if (!this.resumenMes) this.cargarMes();
+  }
+
+  onMesChange(): void {
+    this.cargarMes();
+  }
+
+  cargarMes(): void {
+    if (!this.puedeVerIngresosMes || !this.mes) return;
+    const [anio, mes] = this.mes.split('-').map(Number);
+    if (!anio || !mes) return;
+    this.cargandoMes = true;
+    this.cajaService.getResumenMes(anio, mes).subscribe({
+      next: r => { this.resumenMes = r; this.cargandoMes = false; },
+      error: () => {
+        this.cargandoMes = false;
+        this.resumenMes = null;
+        this.toast.error('Error al cargar los ingresos del mes');
+      }
+    });
+  }
+
+  /** "noviembre 2026" — para el titulo, que un yyyy-MM no se lee. */
+  get nombreDelMes(): string {
+    if (!this.resumenMes) return '';
+    const d = new Date(this.resumenMes.anio, this.resumenMes.mes - 1, 1);
+    const txt = d.toLocaleDateString('es-PE', { month: 'long', year: 'numeric' });
+    return txt.charAt(0).toUpperCase() + txt.slice(1);
   }
 
   get saldoFinalPreview(): number {

@@ -34,6 +34,13 @@ export interface User {
   /** Viene del ROL: si es false, no se puede cambiar la hora de corte de Caja. */
   puedeEditarHoraCorte: boolean;
   /**
+   * Del ROL: ve la pestana "Mes" de Caja, con lo cobrado en el mes entero.
+   *
+   * Opcional porque una sesion abierta antes de que el campo existiera no lo trae. Ver
+   * puedeVerIngresosMes().
+   */
+  puedeVerIngresosMes?: boolean;
+  /**
    * Del ROL: puede marcar que paso con una cita (asistio, no asistio, no marco).
    *
    * Opcional porque el usuario guardado puede venir de una sesion abierta antes de que el campo
@@ -67,6 +74,7 @@ interface LoginResponse {
   /** Viene del ROL: si es false, no se muestra el boton "Corregir" en Atenciones. */
   puedeCorregirAtencion: boolean;
   puedeVerSaldoInicial: boolean;
+  puedeVerIngresosMes: boolean;
   puedeEditarHoraCorte: boolean;
   /** Del ROL: puede marcar que paso con una cita (asistio, no asistio, no marco). */
   puedeMarcarCita: boolean;
@@ -126,6 +134,7 @@ export class AuthService {
           puedeExportar: res.puedeExportar,
           puedeCorregirAtencion: res.puedeCorregirAtencion,
           puedeVerSaldoInicial: res.puedeVerSaldoInicial,
+          puedeVerIngresosMes: res.puedeVerIngresosMes,
           puedeEditarHoraCorte: res.puedeEditarHoraCorte,
           puedeMarcarCita: res.puedeMarcarCita,
           puedeDarCredito: res.puedeDarCredito,
@@ -219,6 +228,17 @@ export class AuthService {
    */
   puedeVerSaldoInicial(): boolean {
     return this.currentUserValue?.puedeVerSaldoInicial ?? false;
+  }
+
+  /**
+   * Si ve la pestana "Mes" de Caja: lo cobrado en el mes entero.
+   *
+   * Con un token viejo —emitido antes de que el permiso existiera— devuelve false y la pestana
+   * no sale hasta que vuelva a entrar. Es lo correcto: el endpoint tambien lo exige, asi que
+   * ensenarla seria ofrecer algo que va a fallar.
+   */
+  puedeVerIngresosMes(): boolean {
+    return this.currentUserValue?.puedeVerIngresosMes ?? false;
   }
 
   puedeEditarHoraCorte(): boolean {

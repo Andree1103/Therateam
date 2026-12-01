@@ -42,7 +42,9 @@
 .trat-card:hover{box-shadow:0 4px 12px rgba(0,0,0,.08);border-color:#cbd5e1}
 .trat-card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:8px}
 .trat-nombre{font-size:14px;font-weight:700;color:#0f172a;display:block}
-.trat-tipo{font-size:12px;color:#64748b}
+/* En bloque: pegados en linea salia "4/9 sesionesDesde el 25 nov." sin separacion, y con
+   la fecha del ultimo pago debajo se juntaban tres datos en un renglon ilegible. */
+.trat-tipo{font-size:12px;color:#64748b;display:block}
 .estado-chip{display:inline-flex;padding:4px 10px;border-radius:20px;font-size:11px;font-weight:600;flex-shrink:0}
 .trat-card-fin{display:flex;gap:16px;font-size:12px;color:#64748b}
 .txt-danger{color:#dc2626;font-weight:600}
@@ -174,4 +176,4 @@
 
 
 /* Fecha de inicio y terapeuta del paquete, bajo el tipo de terapia. */
-.trat-meta{font-size:11.5px;color:#64748b;line-height:1.4}
+.trat-meta{font-size:11.5px;color:#64748b;line-height:1.4;display:block}

@@ -68,6 +68,32 @@ export interface CajaResumen {
   cerradoPorNombre: string | null;
 }
 
+/**
+ * Lo cobrado en un mes entero. No es un arqueo: no trae saldo inicial, saldo final, egresos ni
+ * devoluciones, porque responde "cuanto se cobro" y no "cuanto hay en el cajon".
+ */
+export interface CajaResumenMes {
+  anio: number;
+  /** 1-12. */
+  mes: number;
+  /** Primer y ultimo dia contados (yyyy-MM-dd), calculados por el servidor. */
+  desde: string;
+  hasta: string;
+  ingresosPorMetodo: IngresoMetodo[];
+  /** El mismo dinero por concepto: suma igual que ingresosPorMetodo. */
+  ingresosPorConcepto: IngresoConcepto[];
+  totalIngresos: number;
+  /**
+   * Cobrado con metodos que no son dinero en caja (ej. "Sin pago").
+   *
+   * Llega pero NO se pinta, igual que en el turno y por lo mismo: verlo al lado del dinero
+   * cobrado es lo que hacia dudar de si contaba o no. Queda aqui porque son pagos reales y se
+   * consultan desde Pagos.
+   */
+  ingresosFueraDeCaja: IngresoMetodo[];
+  totalFueraDeCaja: number;
+}
+
 export interface CerrarCajaRequest {
   fecha: string;
   turno: number;

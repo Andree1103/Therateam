@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { ApiService } from '../../../core/services/api.service';
-import { CajaResumen, CerrarCajaRequest, CierreCaja } from '../Models/caja.model';
+import { CajaResumen, CajaResumenMes, CerrarCajaRequest, CierreCaja } from '../Models/caja.model';
 
 @Injectable({ providedIn: 'root' })
 export class CajaService {
@@ -16,6 +16,17 @@ export class CajaService {
   /** Los dos turnos de cada dia del rango, saltandose los que no tuvieron movimiento. */
   getResumenRango(desde: string, hasta: string): Observable<CajaResumen[]> {
     return this.api.get<CajaResumen[]>(`${this.PATH}/resumen-rango`, { desde, hasta });
+  }
+
+  /**
+   * Lo cobrado en un mes entero, sin arqueo.
+   *
+   * No es la suma de los cierres sino una consulta sobre el periodo: asi un mes con turnos sin
+   * cerrar da la misma cifra que uno con todos cerrados.
+   */
+  getResumenMes(anio: number, mes: number): Observable<CajaResumenMes> {
+    return this.api.get<CajaResumenMes>(`${this.PATH}/resumen-mes`,
+      { anio: String(anio), mes: String(mes) });
   }
 
   cerrar(req: CerrarCajaRequest): Observable<CajaResumen> {

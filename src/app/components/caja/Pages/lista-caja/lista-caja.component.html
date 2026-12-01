@@ -6,9 +6,14 @@
       <h1>Caja</h1>
       <p>Cierre de caja por turno — hasta dos cortes al día</p>
     </div>
-    <div class="fecha-picker">
+    <div class="fecha-picker" *ngIf="vista === 'turno'">
       <label>Fecha</label>
       <input type="date" [(ngModel)]="fecha" (ngModelChange)="onFechaChange()">
+    </div>
+    <!-- En la vista del mes se elige un mes, no un dia: un selector de dia ahi no decide nada. -->
+    <div class="fecha-picker" *ngIf="vista === 'mes'">
+      <label>Mes</label>
+      <input type="month" [(ngModel)]="mes" (ngModelChange)="onMesChange()">
     </div>
     <!-- Exportar ya no es un boton suelto: abre el rango, porque cuadrar un mes exportando
          dia a dia y pegando hojas era el trabajo que esto venia a quitar. -->
@@ -45,19 +50,25 @@
     <!-- Selector de turno + hora de corte editable -->
     <div class="turno-bar">
       <div class="turno-tabs">
-        <button type="button" class="turno-tab" [class.active]="turno === 1" (click)="cambiarTurno(1)">
+        <button type="button" class="turno-tab" [class.active]="vista === 'turno' && turno === 1" (click)="cambiarTurno(1)">
           Turno 1 <span class="turno-tab-sub">hasta {{ horaCorte }}</span>
         </button>
-        <button type="button" class="turno-tab" [class.active]="turno === 2" (click)="cambiarTurno(2)">
+        <button type="button" class="turno-tab" [class.active]="vista === 'turno' && turno === 2" (click)="cambiarTurno(2)">
           Turno 2 <span class="turno-tab-sub">desde {{ horaCorte }}</span>
+        </button>
+        <!-- No es un tercer turno: es la otra pregunta que se le hace a esta pantalla. Se
+             concede por rol desde Seguridad > Roles. -->
+        <button type="button" class="turno-tab" *ngIf="puedeVerIngresosMes"
+                [class.active]="vista === 'mes'" (click)="verMes()">
+          Mes <span class="turno-tab-sub">solo lo cobrado</span>
         </button>
       </div>
 
-      <div class="hora-corte-editor" *ngIf="!editandoHoraCorte">
+      <div class="hora-corte-editor" *ngIf="vista === 'turno' && !editandoHoraCorte">
         <span class="text-muted">Hora de corte: <strong>{{ horaCorte }}</strong></span>
         <button type="button" class="btn-link" *ngIf="puedeEditarHoraCorte" (click)="abrirEdicionHoraCorte()">Editar</button>
       </div>
-      <div class="hora-corte-editor" *ngIf="editandoHoraCorte">
+      <div class="hora-corte-editor" *ngIf="vista === 'turno' && editandoHoraCorte">
         <input type="time" [(ngModel)]="horaCorteForm">
         <button type="button" class="btn-link" (click)="guardarHoraCorte()" [disabled]="guardandoHoraCorte">
           {{ guardandoHoraCorte ? 'Guardando...' : 'Guardar' }}
@@ -66,12 +77,12 @@
       </div>
     </div>
 
-    <div class="state-box" *ngIf="loading">
+    <div class="state-box" *ngIf="vista === 'turno' && loading">
       <div class="spinner"></div>
       <p>Cargando caja del turno...</p>
     </div>
 
-    <ng-container *ngIf="!loading && resumen">
+    <ng-container *ngIf="vista === 'turno' && !loading && resumen">
 
       <div class="estado-bar" [class.estado-bar--cerrado]="resumen.cerrado">
         <span *ngIf="resumen.cerrado">
@@ -219,7 +230,69 @@
 
     </ng-container>
 
-    <div class="card">
+    <!-- ─────────────── VISTA: EL MES ───────────────
+         Solo lo cobrado. Sin saldo inicial, sin egresos y sin cierre: aqui no hay cajon que
+         contar ni arqueo que firmar, y mezclar esas cifras convertiria esto en otra pantalla
+         de cierre, que ya existe arriba. -->
+    <ng-container *ngIf="vista === 'mes'">
+
+      <div class="state-box" *ngIf="cargandoMes">
+        <div class="spinner"></div>
+        <p>Cargando los ingresos del mes...</p>
+      </div>
+
+      <ng-container *ngIf="!cargandoMes && resumenMes">
+        <div class="cards-row">
+          <div class="stat-card stat-card--total">
+            <span class="stat-lbl">Cobrado en {{ nombreDelMes }}</span>
+            <span class="stat-val">S/ {{ resumenMes.totalIngresos | number:'1.2-2' }}</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-hdr">Ingresos del mes por m&eacute;todo de pago</div>
+          <div class="state-box small" *ngIf="resumenMes.ingresosPorMetodo.length === 0">
+            <p>Sin ingresos registrados este mes</p>
+          </div>
+          <table class="data-table" *ngIf="resumenMes.ingresosPorMetodo.length > 0">
+            <thead>
+              <tr><th>M&eacute;todo</th><th>Monto</th></tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let i of resumenMes.ingresosPorMetodo">
+                <td>{{ i.metodoNombre }}</td>
+                <td class="monto">S/ {{ i.monto | number:'1.2-2' }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- El mismo dinero por concepto. Suma lo mismo que la tabla de arriba: no es otro
+             total, es el mismo visto de otra manera. -->
+        <div class="card" *ngIf="resumenMes.ingresosPorConcepto.length > 0">
+          <div class="card-hdr">Ingresos del mes por concepto</div>
+          <table class="data-table">
+            <thead>
+              <tr><th>Concepto</th><th>Monto</th></tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let c of resumenMes.ingresosPorConcepto">
+                <td>{{ c.nombre }}</td>
+                <td class="monto">S/ {{ c.monto | number:'1.2-2' }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p class="text-muted" style="margin:4px 2px 0;font-size:12px">
+          Del {{ resumenMes.desde | date:'d MMM y' }} al {{ resumenMes.hasta | date:'d MMM y' }}.
+          Es lo cobrado en el mes, no un arqueo: no descuenta egresos ni devoluciones.
+        </p>
+      </ng-container>
+
+    </ng-container>
+
+    <div class="card" *ngIf="vista === 'turno'">
       <div class="card-hdr" style="display:flex;justify-content:space-between;align-items:center">
         Turnos con movimiento (últimos 30 días)
         <button *ngIf="puedeExportar" type="button" class="btn-secondary" (click)="exportarHistorial()" [disabled]="exportando || historial.length === 0">
