@@ -11,7 +11,7 @@ import { catchError } from 'rxjs/operators';
 import { forkJoin, of } from 'rxjs';
 import { TerapeutaService } from '../../../terapeutas/Services/terapeuta.service';
 import { TerapeutaHorarioService } from '../../../terapeutas/Services/terapeuta-horario.service';
-import { Terapeuta } from '../../../terapeutas/Models/terapeuta.model';
+import { Terapeuta, terapeutasElegibles } from '../../../terapeutas/Models/terapeuta.model';
 import { TerapeutaHorario } from '../../../terapeutas/Models/terapeuta-horario.model';
 import { HorarioFijo, HorarioFijoRequest, HorarioFijoResumen, DIAS_SEMANA, DIAS_CORTOS,
          soloHoraYMinuto, resumirHorarioFijo, duracionHorarioFijo } from '../../Models/horario-fijo.model';
@@ -483,9 +483,23 @@ export class ListaPacientesComponent implements OnInit {
    * estuviera elegido se mantiene, para no vaciar el campo a mitad de la edicion.
    */
   terapeutasFiltradosHF(): Terapeuta[] {
-    return this.terapeutas.filter(t =>
-      (t.activo !== false || t.id === this.hfTerapeutaId)
-      && this.coincide(this.nombreTerapeuta(t.id), this.hfTerapeutaTexto));
+    return terapeutasElegibles(this.terapeutas, this.hfTerapeutaId)
+      .filter(t => this.coincide(this.nombreTerapeuta(t.id), this.hfTerapeutaTexto));
+  }
+
+  /**
+   * Los terapeutas de baja que siguen apareciendo en el horario de ESTE paciente.
+   *
+   * Dar de baja a alguien no toca los horarios fijos ya anotados, y hace bien: borrarlos
+   * perderia la casilla —el dia y la hora a la que el paciente viene— que es justo lo que hace
+   * falta para pasarlo a otro terapeuta. Pero callados tampoco pueden quedarse: es un paciente
+   * con su hora apuntada y nadie que la cubra. Esto los nombra al abrir la ficha.
+   */
+  terapeutasDeBajaEnHorario(): string[] {
+    const ids = new Set(this.horariosFijos.map(h => h.terapeutaId).filter(id => id != null));
+    return this.terapeutas
+      .filter(t => t.activo === false && t.id != null && ids.has(t.id))
+      .map(t => this.nombreTerapeuta(t.id));
   }
 
   terapiasFiltradasHF(): CatalogItem[] {

@@ -283,6 +283,13 @@
               <span class="hf-cuenta" *ngIf="horariosFijos.length">{{ horariosFijos.length }}</span>
             </div>
             <p class="hf-nota">A qué hora suele venir. No agenda las citas — queda como referencia.</p>
+          <!-- El terapeuta del horario salió de la clínica: la casilla sigue apuntada pero no hay
+               quien la cubra. No se borra sola a propósito —el día y la hora son justo lo que
+               hace falta para pasársela a otro—, así que se dice aquí. -->
+          <p class="hf-aviso" *ngIf="terapeutasDeBajaEnHorario().length as nDeBaja">
+            {{ terapeutasDeBajaEnHorario().join(', ') }}
+            {{ nDeBaja > 1 ? 'figuran de baja' : 'figura de baja' }} — hay que reasignar esas horas.
+          </p>
           </div>
 
           <!-- Agrupado por tipo de terapia: es como se piensa el horario de un paciente ("Física

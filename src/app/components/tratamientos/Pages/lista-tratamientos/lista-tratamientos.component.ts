@@ -33,7 +33,7 @@ export interface PacienteState {
   resultadosBusqueda: Paciente[];
   dropdownAbierto: boolean;
 }
-import { Terapeuta, terapeutaNombre as nombreDeTerapeuta } from '../../../terapeutas/Models/terapeuta.model';
+import { Terapeuta, terapeutaNombre as nombreDeTerapeuta, terapeutasElegibles } from '../../../terapeutas/Models/terapeuta.model';
 import { CatalogItem } from '../../../../core/models/catalog.model';
 import { AuthService } from '../../../auth/Services/auth.service';
 import { ExcelExportService } from '../../../../core/services/excel-export.service';
@@ -500,7 +500,6 @@ export class ListaTratamientosComponent implements OnInit {
     return this.tiposTerapia.find(t => t.id === this.formData.tipoTerapiaId) ?? null;
   }
 
-  /** Solo terapeutas del área elegida — si aún no hay área, se ven todos. */
   /**
    * Los que se pueden elegir para el paquete: los del area, y de alta.
    *
@@ -513,7 +512,7 @@ export class ListaTratamientosComponent implements OnInit {
     const delArea = this.fAreaId == null
       ? this.terapeutasTodos
       : this.terapeutasTodos.filter(t => t.area?.id === this.fAreaId);
-    return delArea.filter(t => t.activo !== false || t.id === this.formData.terapeutaId);
+    return terapeutasElegibles(delArea, this.formData.terapeutaId);
   }
 
   onAreaChange(): void {

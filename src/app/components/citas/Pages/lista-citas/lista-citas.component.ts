@@ -12,7 +12,7 @@ import { ToastService } from '../../../../core/services/toast.service';
 import { AtencionClinicaService } from '../../../atencion-clinica/Services/atencion.service';
 import { AtencionMetrica, METRICAS_DEFAULT } from '../../../atencion-clinica/Models/atencion.model';
 import { Cita, CrearCitaConPacienteRequest, CrearCitaLocalRequest, LoteResumen, MarcaCita, nombreMarca, PacienteEnCita, PacienteResumen, PorDevolver, TipoTerapia } from '../../Models/cita.model';
-import { Terapeuta, terapeutaNombre } from '../../../terapeutas/Models/terapeuta.model';
+import { Terapeuta, terapeutaNombre, terapeutasElegibles } from '../../../terapeutas/Models/terapeuta.model';
 import { DisponibilidadDia } from '../../../terapeutas/Models/disponibilidad.model';
 import { DisponibilidadService } from '../../../terapeutas/Services/disponibilidad.service';
 import { TerapeutaHorario } from '../../../terapeutas/Models/terapeuta-horario.model';
@@ -95,8 +95,14 @@ export class ListaCitasComponent implements OnInit, OnDestroy {
   metodosPago:  CatalogItem[] = [];
 
   // ── Terapeutas (objetos completos para filtro por área) ─────────────────────
+  /** TODOS, los de baja incluidos: hacen falta para poner nombre a las citas que ya existen. */
   terapeutas: Terapeuta[] = [];
+  /** Solo los de alta: es la lista de "a quien le puedo poner una cita". */
   terapeutasNombres: string[] = [];
+  /** Nombres de los dados de baja. En la clinica normal esta vacio y no se filtra nada. */
+  private nombresDeBaja: string[] = [];
+  /** De los de baja, los que tienen alguna cita en el rango que se esta mirando ahora. */
+  private deBajaConCitas = new Set<string>();
   filtrosTerapeutas: string[] = [];
   filtroArea = '';
   areas: CatalogItem[] = [];
@@ -880,12 +886,10 @@ export class ListaCitasComponent implements OnInit, OnDestroy {
    * la suposición inicial, sin poder elegirlo nunca para corregirla.
    */
   get terapeutasDisponiblesModal(): Terapeuta[] {
-    // Los dados de baja no se ofrecen para agendar. Se deja pasar al que ya tiene la cita que
-    // se esta editando: si no, al abrir una cita de alguien que acaba de salir de la clinica el
-    // campo saldria vacio y no se podria ni cambiarle la hora. El backend repite la regla.
-    return this.terapeutasElegiblesSegunHorario.filter(
-      t => t.activo !== false || terapeutaNombre(t) === this.fTer
-    );
+    // Los dados de baja no se ofrecen para agendar, menos el que ya tiene esta cita. La regla
+    // y el por que viven en terapeutasElegibles(), la misma que usan los paquetes, los horarios
+    // fijos y la jornada.
+    return terapeutasElegibles(this.terapeutasElegiblesSegunHorario, this.fTer);
   }
 
   /** La lista de siempre —area, jornada, cupo—, sin mirar todavia si estan de alta. */
@@ -1196,8 +1200,38 @@ export class ListaCitasComponent implements OnInit, OnDestroy {
   }
 
   get areasTerapeutas(): string[] {
-    const nombres = new Set(this.terapeutas.map(t => t.area?.nombre).filter(Boolean));
+    const nombres = new Set(this.terapeutasEnAgenda.map(t => t.area?.nombre).filter(Boolean));
     return [...nombres] as string[];
+  }
+
+  /**
+   * Los terapeutas que esta pantalla ensena: los de alta, y los de baja solo donde hacen falta.
+   *
+   * Dar de baja a alguien no se notaba aqui: seguia saliendo como columna de la vista Dia y como
+   * casilla del sidebar, con "0 citas" un dia tras otro — que es lo que hace pensar que la baja
+   * no funciono. Pero sacarlos a secas tampoco vale: la columna es el unico sitio donde se
+   * pintan sus citas, y sin ella los meses que si trabajaron se quedarian en blanco.
+   *
+   * Asi que el de baja aparece exactamente cuando aporta algo:
+   *   - tiene citas en el rango cargado: su columna hace falta para pintarlas;
+   *   - esta marcado en el sidebar: si desapareciera seguiria filtrando la agenda sin que se
+   *     pueda desmarcar, y la pantalla se quedaria vacia sin forma de arreglarlo desde ahi.
+   * En cualquier otro caso —hoy, la semana que viene— ya no figura.
+   */
+  get terapeutasEnAgenda(): Terapeuta[] {
+    if (this.nombresDeBaja.length === 0) return this.terapeutas;
+    return this.terapeutas.filter(t => {
+      if (t.activo !== false) return true;
+      const n = terapeutaNombre(t);
+      return this.deBajaConCitas.has(n) || this.filtrosTerapeutas.includes(n);
+    });
+  }
+
+  /** Se recalcula con cada carga de citas, no en cada lectura del getter, que lo lee la plantilla. */
+  private recalcularDeBajaConCitas(): void {
+    if (this.nombresDeBaja.length === 0) return;
+    const conCitas = new Set(this.citas.map(c => c.terapeuta_nombre ?? ''));
+    this.deBajaConCitas = new Set(this.nombresDeBaja.filter(n => conCitas.has(n)));
   }
 
   // ── Vista Día: columnas por terapeuta ───────────────────────────────────────
@@ -1294,8 +1328,9 @@ export class ListaCitasComponent implements OnInit, OnDestroy {
   }
 
   get terapeutasFiltrados(): Terapeuta[] {
-    if (!this.filtroArea) return this.terapeutas;
-    return this.terapeutas.filter(t => (t.area?.nombre ?? '') === this.filtroArea);
+    const enAgenda = this.terapeutasEnAgenda;
+    if (!this.filtroArea) return enAgenda;
+    return enAgenda.filter(t => (t.area?.nombre ?? '') === this.filtroArea);
   }
 
   getNombreTerapeuta(t: Terapeuta): string { return terapeutaNombre(t); }
@@ -1328,7 +1363,12 @@ export class ListaCitasComponent implements OnInit, OnDestroy {
         this.terapeutas          = (usuario?.citasSoloPropias && usuario.terapeutaId != null)
           ? terapeutas.filter(t => t.id === usuario.terapeutaId)
           : terapeutas;
-        this.terapeutasNombres = this.terapeutas.map(t => terapeutaNombre(t)).filter(Boolean);
+        // Solo los de alta: esta lista alimenta la vista "Libres" (buscar un hueco donde
+        // agendar) y el terapeuta por defecto del formulario. Las dos miran al futuro.
+        this.terapeutasNombres = terapeutasElegibles(this.terapeutas)
+          .map(t => terapeutaNombre(t)).filter(Boolean);
+        this.nombresDeBaja = this.terapeutas
+          .filter(t => t.activo === false).map(t => terapeutaNombre(t)).filter(Boolean);
         this.fMetodoPagoId     = metodosPago[0]?.id ?? null;
         this.cargandoCatalogos = false;
         this.resetForm();
@@ -1547,6 +1587,7 @@ export class ListaCitasComponent implements OnInit, OnDestroy {
       next: citas => {
         if (miPeticion !== this.peticionCitasVigente) return;  // llegó tarde: ya hay otra más nueva
         this.citas = this.sinAnuladas(citas);
+        this.recalcularDeBajaConCitas();
         // La rejilla depende de las citas (se abre si alguna cae fuera del horario normal),
         // así que se regenera con cada carga, no solo al arrancar.
         this.generarSlots();
@@ -1581,6 +1622,7 @@ export class ListaCitasComponent implements OnInit, OnDestroy {
       next: citas => {
         if (miPeticion !== this.peticionCitasVigente) return;
         this.citas = this.sinAnuladas(citas);
+        this.recalcularDeBajaConCitas();
         this.generarSlots();
         this.resincronizarCitasAbiertas();
       }
@@ -1624,7 +1666,7 @@ export class ListaCitasComponent implements OnInit, OnDestroy {
 
   filtrarPorArea(area: string): void {
     this.filtroArea = area;
-    this.filtrosTerapeutas = !area ? [] : this.terapeutas
+    this.filtrosTerapeutas = !area ? [] : this.terapeutasEnAgenda
       .filter(t => (t.area?.nombre ?? '') === area)
       .map(t => terapeutaNombre(t))
       .filter(Boolean);

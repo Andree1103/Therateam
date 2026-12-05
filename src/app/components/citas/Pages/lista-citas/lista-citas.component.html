@@ -204,8 +204,8 @@
         <button type="button" class="ter-solo" title="Ver solo a este terapeuta"
                 (click)="soloEsteTerapeuta(getNombreTerapeuta(t), $event)">solo</button>
       </div>
-      <div class="sidebar-empty" *ngIf="terapeutas.length === 0">Sin terapeutas</div>
-      <div class="sidebar-empty" *ngIf="terapeutas.length > 0 && terapeutasSidebar.length === 0">
+      <div class="sidebar-empty" *ngIf="terapeutasEnAgenda.length === 0">Sin terapeutas</div>
+      <div class="sidebar-empty" *ngIf="terapeutasEnAgenda.length > 0 && terapeutasSidebar.length === 0">
         Ningún terapeuta coincide con "{{ busquedaSidebar }}".
       </div>
     </div>

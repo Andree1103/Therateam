@@ -234,9 +234,14 @@
 
       <label class="corr-campo">
         <span class="corr-lbl">Terapeuta</span>
+        <!-- Aqui los de baja SI se ofrecen, marcados: corregir es arreglar el pasado, y la
+             atencion mal cargada bien puede ser de alguien que ya salio de la clinica. En las
+             pantallas que eligen a futuro (agenda, paquetes, horario fijo, jornada) no salen. -->
         <select [(ngModel)]="corrTerapeutaId">
           <option [ngValue]="null">— Sin cambio —</option>
-          <option *ngFor="let t of terapeutas" [ngValue]="t.id">{{ nombreTerapeuta(t) }}</option>
+          <option *ngFor="let t of terapeutas" [ngValue]="t.id">
+            {{ nombreTerapeuta(t) }}{{ t.activo === false ? ' (de baja)' : '' }}
+          </option>
         </select>
       </label>
 

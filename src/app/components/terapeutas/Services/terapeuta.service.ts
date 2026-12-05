@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
-import { Observable, map } from 'rxjs';
+import { Observable } from 'rxjs';
 import { ApiService } from '../../../core/services/api.service';
-import { Terapeuta, TerapeutaCompletoRequest, terapeutaNombre } from '../Models/terapeuta.model';
+import { Terapeuta, TerapeutaCompletoRequest } from '../Models/terapeuta.model';
 import { PageResponse } from '../../../core/models/page.model';
 
 export interface TerapeutaFiltros {
@@ -17,6 +17,17 @@ export class TerapeutaService {
 
   constructor(private api: ApiService) {}
 
+  /**
+   * TODOS, los de baja incluidos.
+   *
+   * A proposito: casi todas las pantallas necesitan la lista completa para poner nombre al
+   * terapeuta de una cita o un paquete que ya existe. Para ofrecer a quien elegir se filtra en
+   * la pantalla con terapeutasElegibles(), que conoce la seleccion actual y no la pierde.
+   *
+   * Aqui habia un getActivos() que filtraba al cargar. Nadie lo llamaba —por eso la baja no se
+   * notaba en ninguna pantalla— y usarlo habria sido peor: habria dejado sin nombre las citas de
+   * quien ya salio de la clinica.
+   */
   getAll(): Observable<Terapeuta[]> {
     return this.api.getTodo<Terapeuta>(this.PATH);
   }
@@ -47,22 +58,11 @@ export class TerapeutaService {
     return this.api.delete<void>(`${this.PATH}/${id}`);
   }
 
-  /** Los que hoy se pueden elegir para agendar. Los de baja no entran. */
-  getActivos(): Observable<Terapeuta[]> {
-    return this.getAll().pipe(map(list => list.filter(t => t.activo !== false)));
-  }
-
   createCompleto(body: TerapeutaCompletoRequest): Observable<Terapeuta> {
     return this.api.post<Terapeuta>(`${this.PATH}/completo`, body);
   }
 
   updateCompleto(id: number, body: TerapeutaCompletoRequest): Observable<Terapeuta> {
     return this.api.put<Terapeuta>(`${this.PATH}/${id}/completo`, body);
-  }
-
-  getParaDropdown(): Observable<{ id: number; nombre: string }[]> {
-    return this.getActivos().pipe(
-      map(list => list.map(t => ({ id: t.id!, nombre: terapeutaNombre(t) })))
-    );
   }
 }
