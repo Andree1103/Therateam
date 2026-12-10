@@ -48,6 +48,9 @@ export class CitaService {
         area_id:          t.area?.id ?? null,
         area_nombre:      t.area?.nombre ?? null,
         precio_recomendado: t.precioRecomendado ?? null,
+        // Se arrastra a proposito: la lista sigue trayendo TODOS porque hace falta resolver el
+        // tipo de las citas que ya existen; quien ofrezca uno nuevo filtra con `elegibles`.
+        activo:             t.activo,
       } as TipoTerapia))),
       catchError(() => of([
         { id: 'CONVENCIONAL', nombre: 'Convencional', duracion_minutos: 45, max_pacientes: 2 },

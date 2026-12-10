@@ -455,7 +455,7 @@
           <select [(ngModel)]="pagoMetodoId"
                   [class.err-input]="haceFaltaMetodo && !pagoMetodoId && metodosPago.length > 0">
             <option [ngValue]="null">{{ metodosPago.length === 0 ? 'Cargando...' : 'Seleccionar...' }}</option>
-            <option *ngFor="let m of metodosPago" [ngValue]="m.id">{{ m.nombre }}</option>
+            <option *ngFor="let m of elegibles(metodosPago, pagoMetodoId)" [ngValue]="m.id">{{ m.nombre }}</option>
           </select>
           <span class="err-msg" *ngIf="haceFaltaMetodo && !pagoMetodoId && metodosPago.length > 0">Selecciona el método</span>
           <!-- Si el saldo lo cubre todo no entra dinero: no hay medio que registrar. -->

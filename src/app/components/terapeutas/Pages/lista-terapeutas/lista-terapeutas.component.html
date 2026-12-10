@@ -164,7 +164,7 @@
           <label>Sede</label>
           <select [(ngModel)]="formData.sedeId" name="sedeId">
             <option [ngValue]="null">Sin sede</option>
-            <option *ngFor="let s of sedes" [ngValue]="s.id">{{ s.nombre }}</option>
+            <option *ngFor="let s of elegibles(sedes, formData.sedeId)" [ngValue]="s.id">{{ s.nombre }}</option>
           </select>
         </div>
       </ng-container>
@@ -187,7 +187,7 @@
         <label>Área</label>
         <select [(ngModel)]="formData.areaId" name="areaId">
           <option [ngValue]="null">Sin área</option>
-          <option *ngFor="let a of areas" [ngValue]="a.id">{{ a.nombre }}</option>
+          <option *ngFor="let a of elegibles(areas, formData.areaId)" [ngValue]="a.id">{{ a.nombre }}</option>
         </select>
       </div>
 
@@ -202,7 +202,7 @@
       <div class="frow" *ngIf="especialidades.length > 0">
         <label>Especialidades</label>
         <div class="esp-checks">
-          <label class="esp-check" *ngFor="let e of especialidades">
+          <label class="esp-check" *ngFor="let e of especialidadesElegibles">
             <input type="checkbox" [checked]="tieneEspecialidad(e.id)" (change)="toggleEspecialidad(e.id)">
             {{ e.nombre }}
           </label>
@@ -362,7 +362,7 @@
         <label>Turno</label>
         <select [ngModel]="formBloque.turnoId" (ngModelChange)="onTurnoChange($event)">
           <option [ngValue]="null">— Selecciona —</option>
-          <option *ngFor="let t of turnos" [ngValue]="t.id">{{ t.nombre }}</option>
+          <option *ngFor="let t of elegibles(turnos, formBloque.turnoId)" [ngValue]="t.id">{{ t.nombre }}</option>
         </select>
       </div>
       <div class="frow-2">

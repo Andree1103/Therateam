@@ -249,7 +249,9 @@
         <span class="corr-lbl">Tipo de terapia</span>
         <select [(ngModel)]="corrTipoKey">
           <option value="">— Sin cambio —</option>
-          <option *ngFor="let t of tiposTerapia" [value]="t.id">{{ t.nombre }}</option>
+          <option *ngFor="let t of tiposTerapia" [value]="t.id">
+            {{ t.nombre }}{{ t.activo === false ? ' (de baja)' : '' }}
+          </option>
         </select>
       </label>
 
@@ -262,7 +264,9 @@
           <span class="corr-lbl">Medio de pago</span>
           <select [(ngModel)]="corrMetodoId">
             <option [ngValue]="null">— Sin cambio —</option>
-            <option *ngFor="let m of metodosPago" [ngValue]="m.id">{{ m.nombre }}</option>
+            <option *ngFor="let m of metodosPago" [ngValue]="m.id">
+              {{ m.nombre }}{{ m.activo === false ? ' (de baja)' : '' }}
+            </option>
           </select>
         </label>
       </div>

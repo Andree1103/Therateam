@@ -329,7 +329,7 @@
       <label class="aj-lbl" for="cbMetodo">¿Cómo paga?</label>
       <select id="cbMetodo" class="aj-input" [(ngModel)]="cobroMetodoId" name="cbMetodo">
         <option [ngValue]="null">— Elegir —</option>
-        <option *ngFor="let m of metodosPago" [ngValue]="m.id">{{ m.nombre }}</option>
+        <option *ngFor="let m of elegibles(metodosPago, cobroMetodoId)" [ngValue]="m.id">{{ m.nombre }}</option>
       </select>
       <!-- El descuento de planilla es un método como cualquier otro, y lo único que lo distingue
            es esto: no entra plata al cajón, así que el arqueo del día no lo suma. Decirlo acá

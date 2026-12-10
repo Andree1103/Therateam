@@ -28,6 +28,11 @@ export interface TipoTerapia {
   area_id?: number | null;   // área del terapeuta requerida para este tipo (ej: Física, Kids, Consultas Médicas)
   area_nombre?: string | null;
   precio_recomendado?: number | null;   // precio sugerido para una cita suelta (fuera de paquete) de este tipo
+  /**
+   * false = dado de baja en Configuraciones. Llega para poder sacarlo de los desplegables sin
+   * perderlo: las citas viejas de ese tipo lo siguen necesitando para su duracion y su precio.
+   */
+  activo?: boolean;
 }
 
 export interface Cita {

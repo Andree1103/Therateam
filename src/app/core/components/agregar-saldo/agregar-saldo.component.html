@@ -60,7 +60,7 @@
         <div class="as-row">
           <label>Método de pago *</label>
           <select [(ngModel)]="metodoId">
-            <option *ngFor="let m of metodosPago" [ngValue]="m.id">{{ m.nombre }}</option>
+            <option *ngFor="let m of elegibles(metodosPago, metodoId)" [ngValue]="m.id">{{ m.nombre }}</option>
           </select>
         </div>
       </div>

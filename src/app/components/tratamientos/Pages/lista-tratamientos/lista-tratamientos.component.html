@@ -637,7 +637,7 @@
                   <select [(ngModel)]="pagoMetodoId" name="pagoMetodoId" [required]="efectivoDelPagoInicial > 0"
                           #pagoMetodoRef="ngModel" [class.err-input]="pagoMetodoRef.invalid && pagoMetodoRef.touched">
                     <option [ngValue]="null">— Seleccionar —</option>
-                    <option *ngFor="let m of metodosPago" [ngValue]="m.id">{{ m.nombre }}</option>
+                    <option *ngFor="let m of elegibles(metodosPago, pagoMetodoId)" [ngValue]="m.id">{{ m.nombre }}</option>
                   </select>
                   <span class="err-msg" *ngIf="pagoMetodoRef.invalid && pagoMetodoRef.touched">Requerido</span>
                   <span class="hint-msg" *ngIf="efectivoDelPagoInicial === 0 && montoDelPagoInicial > 0">

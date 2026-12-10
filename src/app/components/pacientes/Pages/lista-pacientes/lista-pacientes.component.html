@@ -249,14 +249,14 @@
             <label>Sede</label>
             <select [(ngModel)]="formData.sedeId" name="sedeId" [disabled]="cargandoCatalogos">
               <option [ngValue]="null">{{ cargandoCatalogos ? 'Cargando...' : 'Sin sede' }}</option>
-              <option *ngFor="let s of sedes" [ngValue]="s.id">{{ s.nombre }}</option>
+              <option *ngFor="let s of elegibles(sedes, formData.sedeId)" [ngValue]="s.id">{{ s.nombre }}</option>
             </select>
           </div>
           <div class="frow">
             <label>Origen del paciente</label>
             <select [(ngModel)]="formData.origenId" name="origenId" [disabled]="cargandoCatalogos">
               <option [ngValue]="null">{{ cargandoCatalogos ? 'Cargando...' : 'Sin origen' }}</option>
-              <option *ngFor="let o of origenes" [ngValue]="o.id">{{ o.nombre }}</option>
+              <option *ngFor="let o of elegibles(origenes, formData.origenId)" [ngValue]="o.id">{{ o.nombre }}</option>
             </select>
           </div>
         </div>

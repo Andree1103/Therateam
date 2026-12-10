@@ -9,7 +9,7 @@ import { ToastService } from '../../../../core/services/toast.service';
 import { AtencionClinicaService } from '../../../atencion-clinica/Services/atencion.service';
 import { TratamientoDetalle, Sesion, tratamientoPaciente, tratamientoTerapeuta } from '../../Models/tratamiento.model';
 import { AtencionClinica } from '../../../atencion-clinica/Models/atencion.model';
-import { CatalogItem } from '../../../../core/models/catalog.model';
+import { CatalogItem, elegibles } from '../../../../core/models/catalog.model';
 import { ConfiguracionService } from '../../../../core/services/configuracion.service';
 import { NotaAtencionPdfService } from '../../../../core/services/nota-atencion-pdf.service';
 import { AuthService } from '../../../auth/Services/auth.service';
@@ -26,6 +26,13 @@ import { sePuedeCobrar } from '../../../../core/utils/estado-cita';
   styleUrls: ['./detalle-tratamiento.component.css']
 })
 export class DetalleTratamientoComponent implements OnInit {
+  /**
+   * Para los desplegables: un catalogo dado de baja no se ofrece para trabajo nuevo, pero si ya
+   * estaba puesto en la ficha que se esta editando se deja pasar, o guardar lo borraria. Los
+   * buscadores de arriba NO lo usan: ahi hace falta poder filtrar por lo retirado.
+   */
+  readonly elegibles = elegibles;
+
 
   loading = true;
   tratamiento: TratamientoDetalle | null = null;

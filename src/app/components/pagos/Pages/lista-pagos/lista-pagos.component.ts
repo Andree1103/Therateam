@@ -14,7 +14,7 @@ import { ExcelExportService } from '../../../../core/services/excel-export.servi
 import { Pago, PagoForm, TratamientoBasico } from '../../Models/pago.model';
 import { Paciente } from '../../../pacientes/Models/paciente.model';
 import { Cita } from '../../../citas/Models/cita.model';
-import { CatalogItem } from '../../../../core/models/catalog.model';
+import { CatalogItem, elegibles } from '../../../../core/models/catalog.model';
 import { AuthService } from '../../../auth/Services/auth.service';
 import { fechaHoraAmPm } from '../../../../core/utils/formato-hora';
 import { tieneDeuda } from '../../../../core/utils/estado-pago';
@@ -27,6 +27,13 @@ import { sePuedeCobrar } from '../../../../core/utils/estado-cita';
   styleUrls: ['./lista-pagos.component.css']
 })
 export class ListaPagosComponent implements OnInit, OnDestroy {
+  /**
+   * Para los desplegables: un catalogo dado de baja no se ofrece para trabajo nuevo, pero si ya
+   * estaba puesto en la ficha que se esta editando se deja pasar, o guardar lo borraria. Los
+   * buscadores de arriba NO lo usan: ahi hace falta poder filtrar por lo retirado.
+   */
+  readonly elegibles = elegibles;
+
   /** Exportar a Excel se habilita por ROL (Seguridad > Roles). */
   get puedeExportar(): boolean { return this.authService.puedeExportar(); }
 

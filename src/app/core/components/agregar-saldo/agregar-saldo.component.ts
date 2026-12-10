@@ -6,7 +6,7 @@ import { CitaService } from '../../../components/citas/Services/cita.service';
 import { PacienteService } from '../../../components/pacientes/Services/paciente.service';
 import { CatalogService } from '../../services/catalog.service';
 import { ToastService } from '../../services/toast.service';
-import { CatalogItem } from '../../models/catalog.model';
+import { CatalogItem, elegibles } from '../../models/catalog.model';
 import { tieneDeuda } from '../../utils/estado-pago';
 
 /**
@@ -28,6 +28,13 @@ import { tieneDeuda } from '../../utils/estado-pago';
   styleUrls: ['./agregar-saldo.component.css'],
 })
 export class AgregarSaldoComponent {
+  /**
+   * Para los desplegables: un catalogo dado de baja no se ofrece para trabajo nuevo, pero si ya
+   * estaba puesto en la ficha que se esta editando se deja pasar, o guardar lo borraria. Los
+   * buscadores de arriba NO lo usan: ahi hace falta poder filtrar por lo retirado.
+   */
+  readonly elegibles = elegibles;
+
   /** Con paciente fijado (ficha) no se busca; sin él (Adelantos) se muestra el buscador. */
   @Input() pacienteId: number | null = null;
   @Input() pacienteNombre = '';

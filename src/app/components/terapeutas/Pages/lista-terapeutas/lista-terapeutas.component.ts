@@ -7,6 +7,7 @@ import { TerapeutaHorarioService } from '../../Services/terapeuta-horario.servic
 import { TerapeutaExcepcionService } from '../../Services/terapeuta-excepcion.service';
 import { CatalogService } from '../../../../core/services/catalog.service';
 import { ToastService } from '../../../../core/services/toast.service';
+import { mensajeDeError } from '../../../../core/http-error';
 import {
   Terapeuta, TerapeutaForm, TerapeutaCompletoRequest,
   terapeutaNombre
@@ -16,7 +17,7 @@ import {
   TerapeutaHorarioForm, TerapeutaExcepcionForm,
   DIAS_SEMANA, TIPOS_EXCEPCION, diaNombre
 } from '../../Models/terapeuta-horario.model';
-import { CatalogItem, Sede } from '../../../../core/models/catalog.model';
+import { CatalogItem, Sede, elegibles } from '../../../../core/models/catalog.model';
 import { AuthService } from '../../../auth/Services/auth.service';
 
 @Component({
@@ -96,6 +97,23 @@ export class ListaTerapeutasComponent implements OnInit {
     private toast: ToastService,
     private authService: AuthService
   ) {}
+
+  /**
+   * Para los desplegables: un catalogo dado de baja no se ofrece para trabajo nuevo, pero si ya
+   * estaba puesto en la ficha que se esta editando se deja pasar, o guardar lo borraria. Los
+   * buscadores de arriba NO lo usan: ahi hace falta poder filtrar por lo retirado.
+   */
+  readonly elegibles = elegibles;
+
+  /**
+   * Las especialidades que se pueden marcar. Version de varios valores de `elegibles`: una de
+   * baja solo aparece si el terapeuta ya la tenia, porque desmarcarla sin querer al guardar seria
+   * quitarsela.
+   */
+  get especialidadesElegibles(): CatalogItem[] {
+    return this.especialidades.filter(e =>
+      e.activo !== false || (this.formData.especialidadIds ?? []).includes(e.id));
+  }
 
   get puedeCrear(): boolean { return this.authService.puedeCrear('TERAPEUTAS'); }
   get puedeEditar(): boolean { return this.authService.puedeEditar('TERAPEUTAS'); }
@@ -269,17 +287,12 @@ export class ListaTerapeutasComponent implements OnInit {
         this.cargar();
       },
       error: (e) => {
-        this.toast.error(this.mensajeDeError(e, 'No se pudo dar de baja al terapeuta'));
+        this.toast.error(mensajeDeError(e, 'No se pudo dar de baja al terapeuta'));
         this.eliminando = false;
       }
     });
   }
 
-  /** Lo que diga el backend, si dice algo; si no, el texto de respaldo. */
-  private mensajeDeError(e: any, porDefecto: string): string {
-    const m = e?.error?.message ?? e?.error?.error ?? (typeof e?.error === 'string' ? e.error : null);
-    return typeof m === 'string' && m.trim() ? m : porDefecto;
-  }
 
   // ── Modal horario (principal) ─────────────────────────────────────────────
 

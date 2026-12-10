@@ -1,9 +1,11 @@
 import { Component, OnInit } from '@angular/core';
+import { Observable } from 'rxjs';
 import { NgForm } from '@angular/forms';
 import { ApiService } from '../../../../core/services/api.service';
 import { ToastService } from '../../../../core/services/toast.service';
 import { CatalogService } from '../../../../core/services/catalog.service';
-import { CatalogItem } from '../../../../core/models/catalog.model';
+import { CatalogItem, elegibles } from '../../../../core/models/catalog.model';
+import { mensajeDeError } from '../../../../core/http-error';
 import { AuthService } from '../../../auth/Services/auth.service';
 import { VersionService } from '../../../../core/services/version.service';
 
@@ -65,6 +67,9 @@ export class ConfiguracionesComponent implements OnInit {
   itemAEliminar: CatalogItem | null = null;
   modalEliminar = false;
 
+  /** Si la fila del modal ya estaba de baja, el boton la reactiva en vez de darla de baja. */
+  get reactivando(): boolean { return this.itemAEliminar?.activo === false; }
+
   // Campos del formulario
   formNombre         = '';
   formKey            = '';
@@ -91,6 +96,18 @@ export class ConfiguracionesComponent implements OnInit {
   especialidades: CatalogItem[] = [];
   tiposTerapia: CatalogItem[] = [];
   filtroAreaTerapia: number | null = null;
+
+  /**
+   * Para los desplegables del formulario: lo de baja no se ofrece para rellenar una ficha nueva,
+   * pero si ya estaba puesto en la que se esta editando se deja, o guardar lo borraria.
+   *
+   * El filtro de area que hay encima de la tabla NO usa esto a proposito: ahi se esta mirando el
+   * catalogo, y un area de baja tiene que poder seleccionarse para ver que tipos de terapia le
+   * quedaron colgando.
+   */
+  areasElegibles(): CatalogItem[]          { return elegibles(this.areas, this.formAreaId); }
+  especialidadesElegibles(): CatalogItem[] { return elegibles(this.especialidades, this.formEspecialidadId); }
+  tiposTerapiaElegibles(): CatalogItem[]   { return elegibles(this.tiposTerapia, this.formTipoTerapiaId); }
 
   get esEstado()  { return this.tabActivo.tipo === 'estado'; }
   get esMoneda()  { return this.tabActivo.tipo === 'moneda'; }
@@ -260,16 +277,37 @@ export class ConfiguracionesComponent implements OnInit {
   }
   cerrarEliminar(): void { this.modalEliminar = false; this.itemAEliminar = null; }
 
-  eliminar(): void {
+  /**
+   * "Eliminar" da de baja. Nunca borro de verdad, aunque lo pareciera.
+   *
+   * El boton llamaba a DELETE y el servidor hacia un borrado fisico. Como las dieciseis tablas de
+   * catalogo estan apuntadas por alguna llave foranea que bloquea, el borrado fallaba en cuanto
+   * la fila se habia usado una sola vez, y aqui se tragaba el motivo y escribia "Error al
+   * eliminar" — que es lo unico que se veia en pantalla. El unico caso en que funcionaba era el
+   * de la fila que nunca se uso, y ahi la destruia sin vuelta atras.
+   *
+   * Ahora el servidor apaga `activo` y el mensaje que manda cuando se niega (una fila que es
+   * parte de la maquinaria del sistema) llega entero.
+   */
+  darDeBaja(): void {
     if (!this.itemAEliminar?.id) return;
+    const volviendo = this.reactivando;
+    const nombre = this.itemAEliminar.nombre;
     this.eliminando = true;
     const tab = this.tabActivo;
-    this.api.delete<void>(`${tab.path}/${this.itemAEliminar.id}`).subscribe({
+    const op$: Observable<unknown> = volviendo
+      // Reactivar es la edicion de siempre con la bandera arriba: no hay endpoint aparte.
+      ? this.api.put<CatalogItem>(`${tab.path}/${this.itemAEliminar.id}`, { ...this.itemAEliminar, activo: true })
+      : this.api.delete<void>(`${tab.path}/${this.itemAEliminar.id}`);
+    op$.subscribe({
       next: () => {
-        this.toast.success('Elemento eliminado correctamente');
+        this.toast.success(volviendo ? `${nombre} vuelve a estar disponible` : `${nombre} queda de baja`);
         this.cerrarEliminar(); this.recargarTab(tab); this.eliminando = false;
       },
-      error: () => { this.toast.error('Error al eliminar'); this.eliminando = false; }
+      error: (err: unknown) => {
+        this.toast.error(mensajeDeError(err, volviendo ? 'No se pudo reactivar' : 'No se pudo dar de baja'));
+        this.eliminando = false;
+      }
     });
   }
 

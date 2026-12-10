@@ -375,7 +375,7 @@
                           <input type="number" min="0" step="0.01" [(ngModel)]="pagoMonto" class="hc-pago-inp" placeholder="0.00">
                         </div>
                         <select class="hc-pago-sel" [(ngModel)]="pagoMetodoId">
-                          <option *ngFor="let m of metodosPago" [ngValue]="m.id">{{ m.nombre }}</option>
+                          <option *ngFor="let m of elegibles(metodosPago, pagoMetodoId)" [ngValue]="m.id">{{ m.nombre }}</option>
                         </select>
                       </div>
                       <div class="hc-pago-row" *ngIf="metodoRequiereReferencia(pagoMetodoId)">
@@ -405,7 +405,9 @@
                          (click)="$event.stopPropagation()">
                       <label>Se cobró con</label>
                       <select [(ngModel)]="metodoCorregidoId">
-                        <option *ngFor="let m of metodosPago" [ngValue]="m.id">{{ m.nombre }}</option>
+                        <option *ngFor="let m of metodosPago" [ngValue]="m.id">
+                          {{ m.nombre }}{{ m.activo === false ? ' (de baja)' : '' }}
+                        </option>
                       </select>
                       <p class="hc-metodo-nota">
                         Cambia la columna del arqueo de ese turno. Si la caja ya se cerró, no se puede.
@@ -585,7 +587,7 @@
         <table class="config-table">
           <thead><tr><th>Tipo</th><th>Duración base</th><th>Máx. pacientes</th></tr></thead>
           <tbody>
-            <tr *ngFor="let t of tiposTerapia">
+            <tr *ngFor="let t of tiposConfigurables">
               <td class="tipo-nom">{{ t.nombre }}</td>
               <td>
                 <select [(ngModel)]="t.duracion_minutos" (ngModelChange)="onDuracionTipoChange(t)" class="dur-sel">
@@ -741,7 +743,7 @@
         <div class="frow">
           <label>Área</label>
           <select [(ngModel)]="fAreaId" (ngModelChange)="onAreaChange()" [disabled]="fTratamientoExistenteId !== null">
-            <option *ngFor="let a of areas" [ngValue]="a.id">{{ a.nombre }}</option>
+            <option *ngFor="let a of elegibles(areas, fAreaId)" [ngValue]="a.id">{{ a.nombre }}</option>
           </select>
         </div>
 
@@ -1318,7 +1320,7 @@
               <label>Método de pago</label>
               <select [(ngModel)]="fMetodoPagoId">
                 <option [ngValue]="null">— Seleccionar —</option>
-                <option *ngFor="let m of metodosPago" [ngValue]="m.id">{{ m.nombre }}</option>
+                <option *ngFor="let m of elegibles(metodosPago, fMetodoPagoId)" [ngValue]="m.id">{{ m.nombre }}</option>
               </select>
             </div>
           </div>
@@ -1638,7 +1640,7 @@
                 <input type="number" min="0" step="0.01" [(ngModel)]="pagoMonto" class="hc-pago-inp" placeholder="0.00">
               </div>
               <select class="hc-pago-sel" [(ngModel)]="pagoMetodoId">
-                <option *ngFor="let m of metodosPago" [ngValue]="m.id">{{ m.nombre }}</option>
+                <option *ngFor="let m of elegibles(metodosPago, pagoMetodoId)" [ngValue]="m.id">{{ m.nombre }}</option>
               </select>
             </div>
             <div class="hc-pago-row" *ngIf="metodoRequiereReferencia(pagoMetodoId)">
@@ -1703,7 +1705,7 @@
                        [value]="totalVenta.toFixed(2)">
               </div>
               <select class="hc-pago-sel" [(ngModel)]="cobroAdicionalMetodoId">
-                <option *ngFor="let m of metodosPago" [ngValue]="m.id">{{ m.nombre }}</option>
+                <option *ngFor="let m of elegibles(metodosPago, cobroAdicionalMetodoId)" [ngValue]="m.id">{{ m.nombre }}</option>
               </select>
             </div>
             <div class="hc-pago-row">

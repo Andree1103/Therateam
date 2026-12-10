@@ -34,7 +34,7 @@ export interface PacienteState {
   dropdownAbierto: boolean;
 }
 import { Terapeuta, terapeutaNombre as nombreDeTerapeuta, terapeutasElegibles } from '../../../terapeutas/Models/terapeuta.model';
-import { CatalogItem } from '../../../../core/models/catalog.model';
+import { CatalogItem, elegibles } from '../../../../core/models/catalog.model';
 import { AuthService } from '../../../auth/Services/auth.service';
 import { ExcelExportService } from '../../../../core/services/excel-export.service';
 import { colorEstadoPago } from '../../../../core/utils/estado-pago';
@@ -45,6 +45,13 @@ import { colorEstadoPago } from '../../../../core/utils/estado-pago';
   styleUrls: ['./lista-tratamientos.component.css']
 })
 export class ListaTratamientosComponent implements OnInit {
+  /**
+   * Para los desplegables: un catalogo dado de baja no se ofrece para trabajo nuevo, pero si ya
+   * estaba puesto en la ficha que se esta editando se deja pasar, o guardar lo borraria. Los
+   * buscadores de arriba NO lo usan: ahi hace falta poder filtrar por lo retirado.
+   */
+  readonly elegibles = elegibles;
+
   /** Exportar a Excel se habilita por ROL (Seguridad > Roles). */
   get puedeExportar(): boolean { return this.authService.puedeExportar(); }
 

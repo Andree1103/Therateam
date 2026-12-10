@@ -320,7 +320,7 @@
             <select [(ngModel)]="formData.metodoId" name="metodoId" required #metodoRef="ngModel"
                     [class.err-input]="metodoRef.invalid && metodoRef.touched">
               <option [ngValue]="null">Seleccionar...</option>
-              <option *ngFor="let m of metodosPago" [ngValue]="m.id">{{ m.nombre }}</option>
+              <option *ngFor="let m of elegibles(metodosPago, formData.metodoId)" [ngValue]="m.id">{{ m.nombre }}</option>
             </select>
             <span class="err-msg" *ngIf="metodoRef.invalid && metodoRef.touched">Requerido</span>
           </div>

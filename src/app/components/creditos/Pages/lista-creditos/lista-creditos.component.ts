@@ -4,7 +4,7 @@ import { CatalogService } from '../../../../core/services/catalog.service';
 import { CreditoService } from '../../../../core/services/credito.service';
 import { ToastService } from '../../../../core/services/toast.service';
 import { AuthService } from '../../../auth/Services/auth.service';
-import { CatalogItem } from '../../../../core/models/catalog.model';
+import { CatalogItem, elegibles } from '../../../../core/models/catalog.model';
 import {
   CobroCredito, CreditoAmarre, CreditoLinea, CuentaCredito, TipoCuentaCredito,
 } from '../../../../core/models/credito.model';
@@ -35,6 +35,13 @@ interface LineaElegible extends CreditoLinea {
   styleUrls: ['./lista-creditos.component.css']
 })
 export class ListaCreditosComponent implements OnInit {
+  /**
+   * Para los desplegables: un catalogo dado de baja no se ofrece para trabajo nuevo, pero si ya
+   * estaba puesto en la ficha que se esta editando se deja pasar, o guardar lo borraria. Los
+   * buscadores de arriba NO lo usan: ahi hace falta poder filtrar por lo retirado.
+   */
+  readonly elegibles = elegibles;
+
 
   /**
    * Fiar y cobrar son dos permisos distintos, y esta pantalla sirve a los dos.

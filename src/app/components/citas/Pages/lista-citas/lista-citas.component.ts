@@ -17,7 +17,7 @@ import { DisponibilidadDia } from '../../../terapeutas/Models/disponibilidad.mod
 import { DisponibilidadService } from '../../../terapeutas/Services/disponibilidad.service';
 import { TerapeutaHorario } from '../../../terapeutas/Models/terapeuta-horario.model';
 import { TerapeutaHorarioService } from '../../../terapeutas/Services/terapeuta-horario.service';
-import { CatalogItem } from '../../../../core/models/catalog.model';
+import { CatalogItem, elegibles } from '../../../../core/models/catalog.model';
 import { AuthService } from '../../../auth/Services/auth.service';
 import { ConfiguracionService } from '../../../../core/services/configuracion.service';
 import { NotaAtencionPdfService } from '../../../../core/services/nota-atencion-pdf.service';
@@ -806,8 +806,20 @@ export class ListaCitasComponent implements OnInit, OnDestroy {
 
   // ── Getters ─────────────────────────────────────────────────────────────────
 
+  /**
+   * Para los desplegables: un catalogo dado de baja no se ofrece para trabajo nuevo, pero si ya
+   * estaba puesto en la ficha que se esta editando se deja pasar, o guardar lo borraria. Los
+   * buscadores de arriba NO lo usan: ahi hace falta poder filtrar por lo retirado.
+   */
+  readonly elegibles = elegibles;
+
   /** Tipos de terapia del área seleccionada en el modal — reemplaza las pestañas fijas Regular/Kids/Consultas. */
-  get tiposDeArea(): TipoTerapia[] { return this.tiposTerapia.filter(t => t.area_id === this.fAreaId); }
+  get tiposDeArea(): TipoTerapia[] {
+    return elegibles(this.tiposTerapia, this.fTipoId).filter(t => t.area_id === this.fAreaId);
+  }
+
+  /** Los tipos que se pueden configurar: los de baja ya no se le ponen a ninguna cita nueva. */
+  get tiposConfigurables(): TipoTerapia[] { return elegibles(this.tiposTerapia); }
   // ── Autocompletar del tipo de terapia ───────────────────────────────────────
   // Con 20 tipos en produccion, el <select> obligaba a recorrer la lista entera para encontrar
   // "OCUPACIONAL EVALUACION" entre nombres que empiezan casi todos igual. Mismo patron que el
@@ -872,7 +884,7 @@ export class ListaCitasComponent implements OnInit, OnDestroy {
   tiposParaAcompanante(): TipoTerapia[] {
     const base = this.tipoSeleccionado;
     if (!base) return [];
-    return this.tiposTerapia.filter(t =>
+    return elegibles(this.tiposTerapia).filter(t =>
       t.id !== base.id && t.area_id === base.area_id && (t.max_pacientes ?? 1) > 1);
   }
 

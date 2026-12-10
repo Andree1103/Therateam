@@ -5,7 +5,7 @@ import { CatalogService } from '../../../../core/services/catalog.service';
 import { ToastService } from '../../../../core/services/toast.service';
 import { ExcelExportService } from '../../../../core/services/excel-export.service';
 import { Paciente, PacienteForm } from '../../Models/paciente.model';
-import { CatalogItem, Sede } from '../../../../core/models/catalog.model';
+import { CatalogItem, Sede, elegibles } from '../../../../core/models/catalog.model';
 import { AuthService } from '../../../auth/Services/auth.service';
 import { catchError } from 'rxjs/operators';
 import { forkJoin, of } from 'rxjs';
@@ -482,6 +482,13 @@ export class ListaPacientesComponent implements OnInit {
    * Un horario fijo es agenda a futuro, asi que los dados de baja no se ofrecen. El que ya
    * estuviera elegido se mantiene, para no vaciar el campo a mitad de la edicion.
    */
+  /**
+   * Para los desplegables: un catalogo dado de baja no se ofrece para trabajo nuevo, pero si ya
+   * estaba puesto en la ficha que se esta editando se deja pasar, o guardar lo borraria. Los
+   * buscadores de arriba NO lo usan: ahi hace falta poder filtrar por lo retirado.
+   */
+  readonly elegibles = elegibles;
+
   terapeutasFiltradosHF(): Terapeuta[] {
     return terapeutasElegibles(this.terapeutas, this.hfTerapeutaId)
       .filter(t => this.coincide(this.nombreTerapeuta(t.id), this.hfTerapeutaTexto));
