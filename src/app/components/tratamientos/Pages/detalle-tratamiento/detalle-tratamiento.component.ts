@@ -406,7 +406,7 @@ export class DetalleTratamientoComponent implements OnInit {
 
   get progreso(): number {
     const total     = this.tratamiento?.totalSesiones    ?? 0;
-    const atendidas = this.tratamiento?.sesionesAtendidas ?? 0;
+    const atendidas = this.tratamiento?.sesionesUsadas ?? 0;
     return total > 0 ? Math.round((atendidas / total) * 100) : 0;
   }
 

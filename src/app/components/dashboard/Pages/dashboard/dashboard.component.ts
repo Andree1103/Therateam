@@ -170,7 +170,7 @@ export class DashboardComponent implements OnInit {
 
   get deudaTotal(): number {
     return this.tratamientos.reduce((acc, t) => {
-      return acc + Math.max(0, (t.sesionesAtendidas ?? 0) * (t.precioPorSesion ?? 0) - (t.totalCobrado ?? 0));
+      return acc + Math.max(0, (t.sesionesUsadas ?? 0) * (t.precioPorSesion ?? 0) - (t.totalCobrado ?? 0));
     }, 0);
   }
 

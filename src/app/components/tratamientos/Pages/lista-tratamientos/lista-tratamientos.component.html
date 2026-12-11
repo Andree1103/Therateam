@@ -107,7 +107,7 @@
               <td class="text-muted small">{{ t.createdAt | date:'d MMM yyyy' }}</td>
               <td class="text-center">
                 <div class="ses-count">
-                  <span class="ses-num">{{ t.sesionesAtendidas ?? 0 }}</span><span class="ses-den">/{{ t.totalSesiones ?? '—' }}</span>
+                  <span class="ses-num" title="Sesiones ya usadas: las atendidas y las que el paciente perdió por no venir">{{ t.sesionesUsadas ?? 0 }}</span><span class="ses-den">/{{ t.totalSesiones ?? '—' }}</span>
                 </div>
                 <div class="progress-bar-mini" *ngIf="t.totalSesiones && t.totalSesiones > 0">
                   <div class="progress-fill-mini" [style.width.%]="getProgreso(t)"></div>
@@ -376,9 +376,9 @@
             <span class="ultima-ses-val" *ngIf="!cargandoUltimaSesion && ultimaSesionFecha">{{ ultimaSesionFecha }}</span>
             <span class="ultima-ses-none" *ngIf="!cargandoUltimaSesion && !ultimaSesionFecha">Sin sesiones programadas</span>
           </div>
-          <div class="ultima-ses-item" *ngIf="editando.sesionesAtendidas">
-            <span class="ultima-ses-lbl">Sesiones atendidas</span>
-            <span class="ultima-ses-val">{{ editando.sesionesAtendidas }} / {{ editando.totalSesiones }}</span>
+          <div class="ultima-ses-item" *ngIf="editando.sesionesUsadas">
+            <span class="ultima-ses-lbl" title="Las que se dieron y las que el paciente perdió por no venir">Sesiones usadas</span>
+            <span class="ultima-ses-val">{{ editando.sesionesUsadas }} / {{ editando.totalSesiones }}</span>
           </div>
         </div>
 

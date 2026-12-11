@@ -111,7 +111,7 @@ export class ListaTratamientosComponent implements OnInit {
   get puedeCompletarse(): boolean {
     const t = this.editando;
     if (!t) return false;
-    return (t.totalSesiones ?? 0) > 0 && (t.sesionesAtendidas ?? 0) >= (t.totalSesiones ?? 0);
+    return (t.totalSesiones ?? 0) > 0 && (t.sesionesUsadas ?? 0) >= (t.totalSesiones ?? 0);
   }
 
   /** Los estados que se pueden elegir ahora mismo. */
@@ -241,7 +241,7 @@ export class ListaTratamientosComponent implements OnInit {
           'Fecha inicio': t.fechaInicio ?? '',
           'Fecha creación': t.createdAt ? new Date(t.createdAt).toLocaleDateString('es-PE') : '',
           'Sesiones totales': t.totalSesiones ?? '',
-          'Sesiones atendidas': t.sesionesAtendidas ?? '',
+          'Sesiones usadas': t.sesionesUsadas ?? '',
           'Sesiones pendientes': t.sesionesPendientes ?? '',
           // Las sesiones son el plan; las citas, lo que de verdad paso. Una sesion puede no
           // estar agendada aun, y una reprogramada deja dos citas sobre la misma sesion.
@@ -1332,7 +1332,7 @@ export class ListaTratamientosComponent implements OnInit {
 
   getProgreso(t: Tratamiento): number {
     const total = t.totalSesiones ?? 0;
-    const comp  = t.sesionesAtendidas ?? 0;
+    const comp  = t.sesionesUsadas ?? 0;
     return total > 0 ? Math.min(100, Math.round((comp / total) * 100)) : 0;
   }
 

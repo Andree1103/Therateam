@@ -112,8 +112,8 @@
         <div class="stat-icon stat-icon--green">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><polyline points="20 6 9 17 4 12"/></svg>
         </div>
-        <div class="stat-val">{{ tratamiento.sesionesAtendidas ?? 0 }}</div>
-        <div class="stat-lbl">Atendidas</div>
+        <div class="stat-val">{{ tratamiento.sesionesUsadas ?? 0 }}</div>
+        <div class="stat-lbl" title="Las que se dieron y las que el paciente perdió por no venir">Usadas</div>
       </div>
 
       <div class="stat-card">
@@ -170,7 +170,7 @@
     <div class="progress-card">
       <div class="progress-top">
         <span class="progress-label">Progreso del paquete</span>
-        <span class="progress-fraction">{{ tratamiento.sesionesAtendidas ?? 0 }} / {{ tratamiento.totalSesiones ?? 0 }} sesiones</span>
+        <span class="progress-fraction">{{ tratamiento.sesionesUsadas ?? 0 }} / {{ tratamiento.totalSesiones ?? 0 }} sesiones</span>
       </div>
       <div class="progress-track">
         <div class="progress-fill" [style.width.%]="progreso"></div>

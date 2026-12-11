@@ -42,7 +42,8 @@ export interface Tratamiento {
 
   // Sesiones
   totalSesiones?: number;
-  sesionesAtendidas?: number;
+  /** Sesiones ya gastadas: atendidas + inasistencias. La cuenta la lleva la base. */
+  sesionesUsadas?: number;
   sesionesPendientes?: number;
   /** Citas reales del paquete: no es lo mismo que sesiones (una puede no estar agendada aun). */
   citasTotal?: number;

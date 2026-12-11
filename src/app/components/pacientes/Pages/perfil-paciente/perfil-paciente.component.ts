@@ -82,12 +82,12 @@ export class PerfilPacienteComponent implements OnInit {
   avisoSesiones = 2;
 
   /** Sesiones del paquete que todavia no se han atendido. */
-  sesionesRestantes(t: { totalSesiones?: number; sesionesAtendidas?: number }): number {
-    return Math.max(0, (t.totalSesiones ?? 0) - (t.sesionesAtendidas ?? 0));
+  sesionesRestantes(t: { totalSesiones?: number; sesionesUsadas?: number }): number {
+    return Math.max(0, (t.totalSesiones ?? 0) - (t.sesionesUsadas ?? 0));
   }
 
   /** El paquete esta por acabarse: queda algo, pero poco. Si ya esta a 0 no hay nada que avisar. */
-  paquetePorAcabarse(t: { totalSesiones?: number; sesionesAtendidas?: number }): boolean {
+  paquetePorAcabarse(t: { totalSesiones?: number; sesionesUsadas?: number }): boolean {
     const quedan = this.sesionesRestantes(t);
     return quedan > 0 && quedan <= this.avisoSesiones;
   }
