@@ -12,6 +12,7 @@ import { TerapeutaService } from '../../../terapeutas/Services/terapeuta.service
 import { Terapeuta, terapeutaNombre } from '../../../terapeutas/Models/terapeuta.model';
 import { TipoTerapia } from '../../../citas/Models/cita.model';
 import { horaAmPm, fechaHoraAmPm } from '../../../../core/utils/formato-hora';
+import { mensajeDeError } from '../../../../core/http-error';
 
 @Component({
   selector: 'app-lista-atenciones',
@@ -180,7 +181,7 @@ export class ListaAtencionesComponent implements OnInit {
       },
       error: err => {
         this.guardandoCorreccion = false;
-        this.toast.error(err?.error?.error || 'No se pudo corregir la atención');
+        this.toast.error(mensajeDeError(err, 'No se pudo corregir la atención'));
       }
     });
   }

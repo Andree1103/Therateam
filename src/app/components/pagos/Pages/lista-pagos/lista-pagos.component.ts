@@ -20,6 +20,7 @@ import { fechaHoraAmPm } from '../../../../core/utils/formato-hora';
 import { tieneDeuda } from '../../../../core/utils/estado-pago';
 import { fechaHoraCortaConDia } from '../../../../core/utils/fecha';
 import { sePuedeCobrar } from '../../../../core/utils/estado-cita';
+import { mensajeDeError } from '../../../../core/http-error';
 
 @Component({
   selector: 'app-lista-pagos',
@@ -624,7 +625,7 @@ export class ListaPagosComponent implements OnInit, OnDestroy {
       // Lo que diga el backend, si dice algo. El texto generico se tragaba el motivo:
       // cuando una sesion ya estaba cubierta por su paquete, el mostrador leia "Error al
       // registrar el pago", no entendia nada y volvia a intentarlo.
-      error: (err) => { this.toast.error(err?.error?.error || 'Error al registrar el pago'); this.guardando = false; }
+      error: (err) => { this.toast.error(mensajeDeError(err, 'Error al registrar el pago')); this.guardando = false; }
     });
   }
 
@@ -670,7 +671,7 @@ export class ListaPagosComponent implements OnInit, OnDestroy {
           this.paginaActual--; this.cargar();
         }
       },
-      error: (err) => { this.toast.error(err?.error?.error || 'Error al eliminar el pago'); this.eliminando = false; }
+      error: (err) => { this.toast.error(mensajeDeError(err, 'Error al eliminar el pago')); this.eliminando = false; }
     });
   }
 

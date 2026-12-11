@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../Services/auth.service';
+import { mensajeDeError } from '../../../../core/http-error';
 
 @Component({
   selector: 'app-restablecer-password',
@@ -52,7 +53,7 @@ export class RestablecerPasswordComponent implements OnInit {
       },
       error: (err) => {
         this.loading = false;
-        this.errorMessage = err?.error?.error || 'El enlace no es válido o ya venció — pide uno nuevo.';
+        this.errorMessage = mensajeDeError(err, 'El enlace no es válido o ya venció — pide uno nuevo.');
       }
     });
   }

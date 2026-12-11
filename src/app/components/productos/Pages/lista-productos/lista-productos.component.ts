@@ -3,6 +3,7 @@ import { ProductoService } from '../../Services/producto.service';
 import { Producto, VentaResumen } from '../../Models/producto.model';
 import { AuthService } from '../../../auth/Services/auth.service';
 import { ToastService } from '../../../../core/services/toast.service';
+import { mensajeDeError } from '../../../../core/http-error';
 
 type Pestania = 'catalogo' | 'ventas';
 
@@ -119,7 +120,7 @@ export class ListaProductosComponent implements OnInit {
       },
       error: err => {
         this.guardando = false;
-        this.toast.error(err?.error?.message || 'No se pudo guardar el producto');
+        this.toast.error(mensajeDeError(err, 'No se pudo guardar el producto'));
       }
     });
   }
@@ -144,7 +145,7 @@ export class ListaProductosComponent implements OnInit {
         this.reponiendo = null;
         this.cargar();
       },
-      error: err => this.toast.error(err?.error?.message || 'No se pudo reponer el stock')
+      error: err => this.toast.error(mensajeDeError(err, 'No se pudo reponer el stock'))
     });
   }
 

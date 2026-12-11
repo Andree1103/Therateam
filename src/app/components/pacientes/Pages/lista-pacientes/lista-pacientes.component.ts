@@ -16,6 +16,7 @@ import { TerapeutaHorario } from '../../../terapeutas/Models/terapeuta-horario.m
 import { HorarioFijo, HorarioFijoRequest, HorarioFijoResumen, DIAS_SEMANA, DIAS_CORTOS,
          soloHoraYMinuto, resumirHorarioFijo, duracionHorarioFijo } from '../../Models/horario-fijo.model';
 import { horaAmPm, fechaHoraAmPm } from '../../../../core/utils/formato-hora';
+import { mensajeDeError } from '../../../../core/http-error';
 
 @Component({
   selector: 'app-lista-pacientes',
@@ -404,7 +405,7 @@ export class ListaPacientesComponent implements OnInit {
     if (!esEdicion && this.horariosFijos.length === 0) return;
     this.pacienteService.guardarHorariosFijos(paciente.id, this.horariosFijos).subscribe({
       error: (err) => this.toast.warning(
-        (err?.error?.error || 'No se pudo guardar el horario fijo') + ' — el paciente sí quedó guardado.')
+        mensajeDeError(err, 'No se pudo guardar el horario fijo') + ' — el paciente sí quedó guardado.')
     });
   }
 
@@ -842,7 +843,7 @@ export class ListaPacientesComponent implements OnInit {
       // El back explica el motivo cuando lo sabe (DNI ya usado por otro paciente, apoderado
       // obligatorio en un menor...). Tragarse ese texto y mostrar siempre "Error al guardar"
       // dejaba a recepción adivinando qué campo corregir.
-      error: (err) => { this.toast.error(err?.error?.error || 'Error al guardar el paciente'); this.guardando = false; }
+      error: (err) => { this.toast.error(mensajeDeError(err, 'Error al guardar el paciente')); this.guardando = false; }
     });
   }
 
@@ -877,7 +878,7 @@ export class ListaPacientesComponent implements OnInit {
       // Va dentro del modal y no en un toast: es un párrafo, y el toast se va en 4 segundos
       // llevándose la única explicación. Aquí se queda hasta que lo cierren.
       error: (err) => {
-        this.errorEliminar = err?.error?.error || 'No se pudo eliminar el paciente.';
+        this.errorEliminar = mensajeDeError(err, 'No se pudo eliminar el paciente.');
         this.eliminando = false;
       }
     });
@@ -909,7 +910,7 @@ export class ListaPacientesComponent implements OnInit {
         }
       },
       error: (err) => {
-        this.errorEliminar = err?.error?.error || 'No se pudo dar de baja al paciente.';
+        this.errorEliminar = mensajeDeError(err, 'No se pudo dar de baja al paciente.');
         this.desactivando = false;
       }
     });

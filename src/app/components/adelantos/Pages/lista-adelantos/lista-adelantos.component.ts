@@ -8,6 +8,7 @@ import { fechaHoraAmPm } from '../../../../core/utils/formato-hora';
 import { Router } from '@angular/router';
 import { CatalogService } from '../../../../core/services/catalog.service';
 import { CatalogItem } from '../../../../core/models/catalog.model';
+import { mensajeDeError } from '../../../../core/http-error';
 
 @Component({
   selector: 'app-lista-adelantos',
@@ -118,7 +119,7 @@ export class ListaAdelantosComponent implements OnInit {
         this.cargar();
       },
       error: err => {
-        this.toast.error(err?.error?.error || 'No se pudo ajustar el saldo');
+        this.toast.error(mensajeDeError(err, 'No se pudo ajustar el saldo'));
         this.guardandoAjuste = false;
       }
     });

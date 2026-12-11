@@ -4,6 +4,7 @@ import { ToastService } from '../../../../core/services/toast.service';
 import { CajaResumen, CajaResumenMes } from '../../Models/caja.model';
 import { AuthService } from '../../../auth/Services/auth.service';
 import { ExcelExportService } from '../../../../core/services/excel-export.service';
+import { mensajeDeError } from '../../../../core/http-error';
 
 @Component({
   selector: 'app-lista-caja',
@@ -216,7 +217,7 @@ export class ListaCajaComponent implements OnInit {
         this.mostrarRangoExport = false;
       },
       error: err => {
-        this.toast.error(err?.error?.error || 'No se pudo exportar el rango');
+        this.toast.error(mensajeDeError(err, 'No se pudo exportar el rango'));
         this.exportando = false;
       }
     });

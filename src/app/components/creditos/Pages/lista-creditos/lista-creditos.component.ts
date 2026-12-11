@@ -8,6 +8,7 @@ import { CatalogItem, elegibles } from '../../../../core/models/catalog.model';
 import {
   CobroCredito, CreditoAmarre, CreditoLinea, CuentaCredito, TipoCuentaCredito,
 } from '../../../../core/models/credito.model';
+import { mensajeDeError } from '../../../../core/http-error';
 
 interface UsuarioOpcion {
   id: number;
@@ -207,7 +208,7 @@ export class ListaCreditosComponent implements OnInit {
         this.buscaPaciente = ''; this.resultadosPaciente = [];
         this.cargarPanel();
       },
-      error: err => this.toast.error(err?.error?.error || 'No se pudo amarrar el paciente')
+      error: err => this.toast.error(mensajeDeError(err, 'No se pudo amarrar el paciente'))
     });
   }
 
@@ -219,7 +220,7 @@ export class ListaCreditosComponent implements OnInit {
         this.toast.success(`${a.pacienteNombre} ya no se carga a esta cuenta`);
         this.cargarPanel();
       },
-      error: err => this.toast.error(err?.error?.error || 'No se pudo quitar el paciente')
+      error: err => this.toast.error(mensajeDeError(err, 'No se pudo quitar el paciente'))
     });
   }
 
@@ -282,7 +283,7 @@ export class ListaCreditosComponent implements OnInit {
         if (abiertaId) this.refrescarAbierta(abiertaId);
       },
       error: err => {
-        this.toast.error(err?.error?.error || 'No se pudo guardar la cuenta');
+        this.toast.error(mensajeDeError(err, 'No se pudo guardar la cuenta'));
         this.guardandoCuenta = false;
       }
     });
@@ -353,7 +354,7 @@ export class ListaCreditosComponent implements OnInit {
         this.cargarPanel();
       },
       error: err => {
-        this.toast.error(err?.error?.error || 'No se pudo registrar el cobro');
+        this.toast.error(mensajeDeError(err, 'No se pudo registrar el cobro'));
         this.cobrando = false;
       }
     });

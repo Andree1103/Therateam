@@ -38,6 +38,7 @@ import { CatalogItem, elegibles } from '../../../../core/models/catalog.model';
 import { AuthService } from '../../../auth/Services/auth.service';
 import { ExcelExportService } from '../../../../core/services/excel-export.service';
 import { colorEstadoPago } from '../../../../core/utils/estado-pago';
+import { mensajeDeError } from '../../../../core/http-error';
 
 @Component({
   selector: 'app-lista-tratamientos',
@@ -961,7 +962,7 @@ export class ListaTratamientosComponent implements OnInit {
             error: err => {
               // El paquete ya esta creado: avisar y seguir es mejor que dejarlo a medias sin
               // decir nada. Las citas se pueden meter despues editando el paquete.
-              this.toast.error(err?.error?.error || 'El paquete se creó, pero no se pudieron añadir las citas');
+              this.toast.error(mensajeDeError(err, 'El paquete se creó, pero no se pudieron añadir las citas'));
               this.seguirTrasAbsorber(creado);
             }
           });
@@ -1024,7 +1025,7 @@ export class ListaTratamientosComponent implements OnInit {
         catchError(err => of({
           ok: false as const,
           fecha,
-          motivo: (err?.error?.error || err?.error?.message || '').toString().trim(),
+          motivo: mensajeDeError(err, '').trim(),
         }))
       )),
       toArray()

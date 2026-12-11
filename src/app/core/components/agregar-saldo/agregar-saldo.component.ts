@@ -8,6 +8,7 @@ import { CatalogService } from '../../services/catalog.service';
 import { ToastService } from '../../services/toast.service';
 import { CatalogItem, elegibles } from '../../models/catalog.model';
 import { tieneDeuda } from '../../utils/estado-pago';
+import { mensajeDeError } from '../../http-error';
 
 /**
  * Registrar un adelanto: dinero que el paciente deja a cuenta y queda como saldo a favor.
@@ -167,7 +168,7 @@ export class AgregarSaldoComponent {
         this.guardado.emit();
       },
       error: (err: any) => {
-        this.toast.error(err?.error?.error || 'No se pudo registrar el adelanto');
+        this.toast.error(mensajeDeError(err, 'No se pudo registrar el adelanto'));
         this.guardando = false;
       },
     });

@@ -31,6 +31,7 @@ import { Producto } from '../../../productos/Models/producto.model';
 import { horaAmPm, fechaHoraAmPm } from '../../../../core/utils/formato-hora';
 import { estaSaldada, tieneDeuda, colorEstadoPago, tieneDineroAplicado } from '../../../../core/utils/estado-pago';
 import { ocupaSuHora } from '../../../../core/utils/estado-cita';
+import { mensajeDeError } from '../../../../core/http-error';
 
 export interface DiaSemana { nombre: string; fecha: Date; }
 export interface Slot { h: number; m: number; lbl: string; }
@@ -512,7 +513,7 @@ export class ListaCitasComponent implements OnInit, OnDestroy {
         this.guardandoMetodo = false;
         // El backend explica el porque —la caja cerrada, sobre todo— y ese texto es el que
         // sirve: un "no se pudo" generico manda a adivinar.
-        this.toast.error(err?.error?.error ?? 'No se pudo cambiar el medio de pago');
+        this.toast.error(mensajeDeError(err, 'No se pudo cambiar el medio de pago'));
       }
     });
   }
@@ -796,7 +797,7 @@ export class ListaCitasComponent implements OnInit, OnDestroy {
       },
       error: err => {
         this.marcandoCitaId = null;
-        this.toast.error(err?.error?.error || 'No se pudo guardar la marca');
+        this.toast.error(mensajeDeError(err, 'No se pudo guardar la marca'));
       },
     });
   }
@@ -2026,7 +2027,7 @@ export class ListaCitasComponent implements OnInit, OnDestroy {
       // Lo que diga el backend, si dice algo. El texto generico se tragaba el motivo:
       // cuando una sesion ya estaba cubierta por su paquete, el mostrador leia "Error al
       // registrar el pago", no entendia nada y volvia a intentarlo.
-      error: (err) => { this.toast.error(err?.error?.error || 'Error al registrar el pago'); this.guardandoPago = false; }
+      error: (err) => { this.toast.error(mensajeDeError(err, 'Error al registrar el pago')); this.guardandoPago = false; }
     });
   }
 
@@ -3401,7 +3402,7 @@ export class ListaCitasComponent implements OnInit, OnDestroy {
             this.toast.success('Cita actualizada correctamente');
             this.cerrarModal(); this.recargarSilencioso(); this.guardando = false;
           },
-          error: (err) => { this.toast.error(err?.error?.error || 'Error al actualizar la cita'); this.guardando = false; }
+          error: (err) => { this.toast.error(mensajeDeError(err, 'Error al actualizar la cita')); this.guardando = false; }
         });
       } else {
         const crearPac2$ = this.citaService.crearConPaciente({
@@ -3425,7 +3426,7 @@ export class ListaCitasComponent implements OnInit, OnDestroy {
             this.toast.success('Cita actualizada y segundo paciente agregado');
             this.cerrarModal(); this.recargarSilencioso(); this.guardando = false;
           },
-          error: (err) => { this.toast.error(err?.error?.error || 'Error al actualizar la cita'); this.guardando = false; }
+          error: (err) => { this.toast.error(mensajeDeError(err, 'Error al actualizar la cita')); this.guardando = false; }
         });
       }
     } else {
@@ -3480,7 +3481,7 @@ export class ListaCitasComponent implements OnInit, OnDestroy {
           if (!cobrando) this.recargarSilencioso();
           this.guardando = false;
         },
-        error: (err) => { this.toast.error(err?.error?.error || 'Error al crear la cita'); this.guardando = false; }
+        error: (err) => { this.toast.error(mensajeDeError(err, 'Error al crear la cita')); this.guardando = false; }
       });
     }
   }
@@ -3567,7 +3568,7 @@ export class ListaCitasComponent implements OnInit, OnDestroy {
           crearSiguiente(index + 1);
         },
         error: (err) => {
-          if (!primerError) primerError = err?.error?.error || 'error al crear una de las citas';
+          if (!primerError) primerError = mensajeDeError(err, 'error al crear una de las citas');
           crearSiguiente(index + 1);
         }
       });
@@ -3755,7 +3756,7 @@ export class ListaCitasComponent implements OnInit, OnDestroy {
         this.recargarSilencioso();
       },
       error: (err) => {
-        this.toast.error(err?.error?.error || 'Error al anular la cita');
+        this.toast.error(mensajeDeError(err, 'Error al anular la cita'));
         this.anulando = false;
       }
     });
@@ -3859,7 +3860,7 @@ export class ListaCitasComponent implements OnInit, OnDestroy {
         this.recargarSilencioso();
       },
       error: (err) => {
-        this.toast.error(err?.error?.error || 'Error al registrar la inasistencia');
+        this.toast.error(mensajeDeError(err, 'Error al registrar la inasistencia'));
         this.marcandoInasistencia = false;
       }
     });
@@ -4068,7 +4069,7 @@ export class ListaCitasComponent implements OnInit, OnDestroy {
         this.recargarSilencioso();
       },
       error: (err) => {
-        this.toast.error(err?.error?.error || 'Error al reprogramar la cita');
+        this.toast.error(mensajeDeError(err, 'Error al reprogramar la cita'));
         this.reprogramando = false;
       }
     });
@@ -4182,7 +4183,7 @@ export class ListaCitasComponent implements OnInit, OnDestroy {
         this.recargarSilencioso();
       },
       error: (err) => {
-        this.toast.error(err?.error?.error || 'Error al registrar el cobro adicional');
+        this.toast.error(mensajeDeError(err, 'Error al registrar el cobro adicional'));
         this.guardandoCobroAdicional = false;
       }
     });

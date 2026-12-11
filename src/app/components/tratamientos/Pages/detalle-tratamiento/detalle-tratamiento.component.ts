@@ -19,6 +19,7 @@ import { PorDevolver } from '../../../citas/Models/cita.model';
 import { tieneDeuda } from '../../../../core/utils/estado-pago';
 import { fechaHoraConDia, fechaConDia } from '../../../../core/utils/fecha';
 import { sePuedeCobrar } from '../../../../core/utils/estado-cita';
+import { mensajeDeError } from '../../../../core/http-error';
 
 @Component({
   selector: 'app-detalle-tratamiento',
@@ -391,7 +392,7 @@ export class DetalleTratamientoComponent implements OnInit {
         this.guardandoPago = false;
       },
       error: (err: any) => {
-        this.toast.error(err?.error?.error || 'No se pudo registrar el pago');
+        this.toast.error(mensajeDeError(err, 'No se pudo registrar el pago'));
         this.guardandoPago = false;
       }
     });
@@ -533,7 +534,7 @@ export class DetalleTratamientoComponent implements OnInit {
       // Lo que diga el backend, si dice algo: con el texto generico no se podia saber que
       // una sesion ya estaba cubierta por su paquete.
       error: (err) => {
-        this.toast.error(err?.error?.error || 'Error al registrar el pago');
+        this.toast.error(mensajeDeError(err, 'Error al registrar el pago'));
         this.guardandoPago = false;
       }
     });
@@ -599,7 +600,7 @@ export class DetalleTratamientoComponent implements OnInit {
         this.cargar();
       },
       error: (err) => {
-        this.toast.error(err?.error?.error || 'Error al anular el paquete');
+        this.toast.error(mensajeDeError(err, 'Error al anular el paquete'));
         this.anulandoPaquete = false;
       }
     });
